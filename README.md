@@ -1,6 +1,6 @@
-# SecondLook | Winter edition
+# Siftmark | Dev Winter of Creativity
 
-A local review workspace for suspicious SMS, email, chat and other pasted messages. Check evidence, then independently verify the request.
+Siftmark, the renamed and redesigned Winter edition of SecondLook, is a local review workspace for suspicious SMS, email, chat and other pasted messages. Check evidence, then independently verify the request.
 
 ## Prior-work disclosure
 
@@ -14,7 +14,7 @@ This edition builds on the SecondLook project originally submitted to ForgeHacks
 - Structural URL checks for unencrypted HTTP, IP addresses, userinfo, IDN hosts, shorteners, obfuscation and unexpected domain boundaries; no URL requests or live reputation checks.
 - Context-specific verification steps, selected Urdu and Roman Urdu cues, and a priority level based on configured evidence rather than a fraud probability.
 - Historical SMS ML score shown only for sufficiently familiar English SMS; email/chat review uses deterministic checks, not unvalidated ML predictions.
-- Responsive redesigned workspace, explicit clear, keyboard-friendly controls, accessible labels, private summary copy without excerpts/domains.
+- New frosted, iOS-inspired interface, keyboard shortcut (Ctrl or Command + Enter), responsive redesigned workspace, explicit clear, keyboard-friendly controls, accessible labels, private summary copy without excerpts/domains.
 
 ## Run
 

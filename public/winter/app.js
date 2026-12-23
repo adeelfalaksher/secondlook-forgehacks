@@ -94,6 +94,7 @@ function render(r,text){
  $("copy").disabled=false;
  if(window.matchMedia("(max-width:760px)").matches)report.scrollIntoView({block:"start",behavior:"instant"});
 }
+input.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){e.preventDefault();$("review").click();}});
 $("review").addEventListener("click",()=>{
  const text=input.value;
  if(!text.trim()){$("error").textContent="Add a message before reviewing.";input.focus();return;}
@@ -105,7 +106,7 @@ $("review").addEventListener("click",()=>{
 });
 $("copy").addEventListener("click",async()=>{
  if(!current)return;
- const r=current;const summary=["SecondLook review",verdicts[r.level][0],"Category: "+r.category,"Evidence types: "+(r.signals.map(s=>s.title).join("; ")||"None configured"),"Verification steps:",...r.steps,"This is not a fraud verdict or sender authentication. Original text, excerpts and domains are omitted."].join("\n");
+ const r=current;const summary=["Siftmark review",verdicts[r.level][0],"Category: "+r.category,"Evidence types: "+(r.signals.map(s=>s.title).join("; ")||"None configured"),"Verification steps:",...r.steps,"This is not a fraud verdict or sender authentication. Original text, excerpts and domains are omitted."].join("\n");
  try{await navigator.clipboard.writeText(summary);if(current===r)$("copy-status").textContent="Summary copied. No message excerpts or domains included.";}catch{if(current===r)$("copy-status").textContent="Clipboard unavailable in this browser.";}
 });
 fetch("/model.json",{credentials:"same-origin",referrerPolicy:"no-referrer"}).then(r=>{if(!r.ok)throw Error("load");return r.json();}).then(m=>{

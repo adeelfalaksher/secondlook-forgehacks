@@ -2,47 +2,47 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SecondLook helps you review suspicious messages locally before clicking, paying or sharing private information.">
-<meta name="referrer" content="no-referrer"><title>SecondLook • Message review</title>
+<meta name="description" content="Siftmark helps you review suspicious messages locally before clicking, paying or sharing private information.">
+<meta name="referrer" content="no-referrer"><title>Siftmark | Private message review</title>
 <link rel="stylesheet" href="/winter/style.css">
 <script type="module" src="/winter/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#workspace">Skip to message review</a>
 <header class="header"><div class="header-inner">
-<a class="brand" href="/"><span class="mark" aria-hidden="true"></span><span>SecondLook<small>MESSAGE REVIEW</small></span></a>
+<a class="brand" href="/"><span class="mark" aria-hidden="true"></span><span>Siftmark</span></a>
 <nav aria-label="Main navigation"><button class="nav active" data-view="workspace" aria-current="page">Review</button><button class="nav" data-view="guide">Verification guide</button><button class="nav" data-view="privacy">Model &amp; privacy</button></nav>
 <div class="local"><span class="dot"></span> On-device review</div>
 </div></header>
 <main id="main">
 <section id="workspace" class="view" aria-labelledby="page-title">
-<div class="intro"><div><p class="overline">YOUR PRIVATE SAFETY CHECK</p><h1 id="page-title">Check before you act.</h1><p>Paste a suspicious SMS, email, chat or other message. See what deserves attention and how to verify it.</p></div><div class="privacy-note"><span class="shield" aria-hidden="true">✓</span><div><strong>Your message stays here.</strong><small>No sign-in or message upload.</small></div></div></div>
+<div class="intro"><div><h1 id="page-title">Check before you act.</h1><p>Paste a suspicious SMS, email, chat or other message. See what deserves attention and how to verify it.</p></div><div class="privacy-note"><span class="shield" aria-hidden="true">✓</span><div><strong>Your message stays here.</strong><small>No sign-in or message upload.</small></div></div></div>
 <div class="grid">
-<article class="card composer" aria-labelledby="compose-title"><div class="card-head"><div><h2 id="compose-title">Message to review</h2><p>Choose the source and add the original text.</p></div><button id="clear" class="quiet" type="button">Clear</button></div>
+<article class="card composer" aria-labelledby="compose-title"><div class="card-head"><div><h2 id="compose-title">Message to review</h2><p>SMS, email, chat or other text</p></div><button id="clear" class="quiet" type="button">Clear</button></div>
 <fieldset><legend>Message source</legend><div class="sources"><label><input type="radio" name="source" value="sms" checked><span>SMS</span></label><label><input type="radio" name="source" value="email"><span>Email</span></label><label><input type="radio" name="source" value="chat"><span>Chat</span></label><label><input type="radio" name="source" value="other"><span>Other</span></label></div></fieldset>
 <label class="field-label" for="message">Message text</label><textarea id="message" maxlength="16000" spellcheck="false" autocomplete="off" placeholder="Paste your message here. For email, include From, Reply-To and Subject if available."></textarea>
 <div class="under"><span id="count">0 / 16,000</span><label class="file" for="file">Import .txt</label><input id="file" type="file" accept=".txt,text/plain" class="sr-only" aria-label="Import plain text file"></div>
 <details class="optional"><summary>Compare sender or link domain (optional)</summary><label class="field-label" for="expected">Expected domain from a source you trust</label><input id="expected" type="text" autocomplete="off" spellcheck="false" maxlength="253" placeholder="e.g. example.org"><p>Enter a hostname, not a URL. A match does not authenticate a sender.</p></details>
 <p id="error" class="error" role="alert"></p>
-<button id="review" class="primary" type="button">Review message <span aria-hidden="true">→</span></button>
-<div class="examples"><h3>Try an example</h3><p>Fictional messages, not real customer data.</p><div id="examples" class="example-list"></div></div>
+<button id="review" class="primary" type="button"><span>Review message</span><span class="action-end" aria-hidden="true"><kbd>⌘ / Ctrl + Enter</kbd><b>→</b></span></button>
+<div class="examples"><h3>Try an example</h3><p>Use a fictional message to explore the review.</p><div id="examples" class="example-list"></div></div>
 </article>
 <article class="card report" aria-labelledby="report-title"><div class="card-head"><div><h2 id="report-title">Review report</h2><p>Evidence, context and next steps.</p></div><button id="copy" class="quiet" type="button" disabled>Copy summary</button></div>
-<div id="result" aria-live="polite" aria-atomic="false"><div class="empty"><div class="empty-icon" aria-hidden="true"><span></span><i></i></div><h3>Ready for a second look</h3><p>Your review will appear here. We look for observable signals, never a guarantee of safety.</p><div class="empty-flow"><span>1. Evidence</span><span>2. Context</span><span>3. Verify</span></div></div></div>
+<div id="result" aria-live="polite" aria-atomic="false"><div class="empty"><div class="empty-icon" aria-hidden="true"><span></span><i></i></div><h3>Ready for a second look</h3><p>Your review will appear here. We highlight observable signals and suggest how to verify them. No verdict guarantees safety.</p></div></div>
 <p id="copy-status" class="muted" role="status"></p>
 </article>
 </div>
 <section class="bottom-strip" aria-label="Privacy and limitations"><div><strong>Private by design</strong><p>Message contents are not sent or stored by this app.</p></div><div><strong>No link visits</strong><p>Only visible URL structure is inspected.</p></div><div><strong>Human decision</strong><p>Confirm through a trusted source before acting.</p></div></section>
 </section>
-<section id="guide" class="view" hidden aria-labelledby="guide-title"><div class="intro"><div><p class="overline">INDEPENDENT VERIFICATION</p><h1 id="guide-title">Pause. Check. Decide.</h1><p>Use information you already trust rather than contact details supplied in the message.</p></div></div><div class="guide-grid">
+<section id="guide" class="view" hidden aria-labelledby="guide-title"><div class="intro"><div><h1 id="guide-title">Pause. Check. Decide.</h1><p>Use information you already trust rather than contact details supplied in the message.</p></div></div><div class="guide-grid">
 <article class="card"><h2>1. Stop and protect your data</h2><p>Do not click unknown links, open unsolicited attachments, install remote-access apps, make payments or share passwords and one-time codes while unsure.</p></article>
 <article class="card"><h2>2. Find the original source</h2><p>Open your bank, carrier or service via its existing app. For job and scholarship offers, use the organization’s independently sourced website. Call family contacts at a saved number.</p></article>
 <article class="card"><h2>3. Confirm the exact request</h2><p>Check the amount, deadline, recipient, tracking number or job reference directly. A matching logo or domain in pasted text is not identity verification.</p></article>
 <article class="card"><h2>4. If you already acted</h2><p>Stop contact, secure affected accounts through official channels, and contact your bank or service provider promptly if money or credentials were involved. Preserve evidence privately.</p></article></div><button class="primary back" data-view="workspace">Review a message →</button></section>
-<section id="privacy" class="view" hidden aria-labelledby="privacy-title"><div class="intro"><div><p class="overline">TRANSPARENCY</p><h1 id="privacy-title">What happens to your message?</h1><p>Local parsing and request-pattern checks, with a carefully scoped historical SMS model.</p></div></div><div class="guide-grid">
+<section id="privacy" class="view" hidden aria-labelledby="privacy-title"><div class="intro"><div><h1 id="privacy-title">What happens to your message?</h1><p>Local parsing and request-pattern checks, with a carefully scoped historical SMS model.</p></div></div><div class="guide-grid">
 <article class="card"><h2>Evidence engine</h2><p>Rules identify requests, urgency, fees, sender changes, reply-domain mismatches, link structure and related cues. Priority means how much attention the configured cues deserve; it is not a fraud probability.</p></article>
 <article class="card"><h2>SMS model</h2><p>The original TF-IDF logistic-regression classifier is shown only for sufficiently familiar English SMS text. It is not evaluated for email, chats, modern scams or AI-generated content.</p><p>Historical held-out SMS evaluation: 97.17% spam precision, 81.75% recall, 88.79% F1; 1,026 messages. These figures belong to the original model, not the new review engine.</p><a href="https://archive.ics.uci.edu/dataset/228/sms%2Bspam%2Bcollection" target="_blank" rel="noopener noreferrer">UCI dataset · CC BY 4.0</a></article>
 <article class="card"><h2>Privacy boundary</h2><p>No account, database, analytics, message persistence or external inference API. Only static application assets, including the model, are requested. Site access logs, extensions and your device are outside this boundary. Copying a summary puts it on your clipboard.</p></article>
 <article class="card"><h2>What this does not verify</h2><p>No sender authentication, live link reputation, attachment inspection, mailbox access or certainty about safety. Urdu and Roman Urdu have selected text cues, not comprehensive multilingual coverage. Other languages may lack useful evidence.</p><a href="https://github.com/adeelfalaksher/secondlook-forgehacks/tree/dev-winter-of-creativity" target="_blank" rel="noopener noreferrer">Source and limitations</a></article></div><button class="primary back" data-view="workspace">Review a message →</button></section>
-</main><footer><span>SecondLook</span><span>Review evidence. Verify independently.</span><a href="https://github.com/adeelfalaksher/secondlook-forgehacks/tree/dev-winter-of-creativity" target="_blank" rel="noopener noreferrer">Open source</a></footer>
+</main><footer><span>Siftmark</span><span>Review evidence. Verify independently.</span><a href="https://github.com/adeelfalaksher/secondlook-forgehacks/tree/dev-winter-of-creativity" target="_blank" rel="noopener noreferrer">Open source</a></footer>
 </body></html>
