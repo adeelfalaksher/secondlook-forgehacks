@@ -1,0 +1,54 @@
+import {chromium} from "playwright";
+import fs from "node:fs/promises";
+import axeCore from "axe-core";
+import assert from "node:assert/strict";
+const dir=process.env.SIFTMARK_QA_DIR || "/tmp/siftmark-qa";
+const base=process.env.SIFTMARK_URL || "https://secondlook-winter.vercel.app/";
+await fs.mkdir(dir+"/gallery",{recursive:true});
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+const context=await browser.newContext({viewport:{width:1536,height:1024},deviceScaleFactor:1,permissions:["clipboard-read","clipboard-write"]});
+const page=await context.newPage(), errors=[],external=[];
+page.on("pageerror",e=>errors.push(String(e)));
+page.on("request",r=>{if(!r.url().startsWith(base))external.push(r.url())});
+const checks=[];
+async function test(name,fn){try{await fn();checks.push({name,pass:true});console.log("PASS",name)}catch(e){checks.push({name,pass:false,error:String(e)});console.error("FAIL",name,String(e))}}
+const snap=async name=>{await page.waitForTimeout(230);await page.screenshot({path:dir+"/gallery/"+name+".jpg",type:"jpeg",quality:89,animations:"disabled"})};
+const sample=async label=>{await page.getByRole("button",{name:label,exact:true}).click();await page.locator("#review").click();await page.locator("#result .verdict").waitFor();return await page.locator("#result .verdict h3").innerText()};
+const top=async()=>page.evaluate(()=>window.scrollTo(0,0));
+const focusArea=async selector=>{await page.locator(selector).first().evaluate(el=>el.scrollIntoView({block:"center"}));};
+await page.goto(base,{waitUntil:"networkidle"});
+await test("Live site Siftmark brand",async()=>assert.match(await page.title(),/Siftmark/));
+await snap("01-workspace");
+await test("Empty review validation",async()=>{await page.locator("#review").click();assert.match(await page.locator("#error").innerText(),/Add a message/)});
+await page.getByRole("button",{name:"Delivery",exact:true}).click();
+await snap("02-message-input");
+await test("Delivery flagged and review generated",async()=>{await page.locator("#review").click();assert.match(await page.locator(".verdict h3").innerText(),/High-priority review|Review suggested/);assert.ok(await page.locator(".link-item").count())});
+await top();await snap("03-delivery-report");
+await focusArea("#result .evidence");await snap("04-observable-evidence");
+await focusArea("#result .link-item");await snap("05-link-structure");
+await focusArea("#result .plan");await snap("06-verification-plan");
+for(const [label,filename] of [["Scholarship","07-scholarship"],["Fake recruiter","08-recruiter"],["Family contact","09-family-contact"],["Marketplace","10-marketplace"],["Investment","11-investment"],["Urdu / Roman Urdu","12-roman-urdu"],["Everyday message","13-everyday"]]){
+ await test(label+" review",async()=>{const v=await sample(label);if(label==="Everyday message")assert.match(v,/No configured warning signs/);else assert.match(v,/High-priority review|Review suggested|Limited context/);await top();await snap(filename)});
+}
+await test("Expected domain mismatch",async()=>{await page.getByRole("button",{name:"Scholarship",exact:true}).click();await page.locator(".optional summary").click();await page.locator("#expected").fill("trusted.example");await page.locator("#review").click();assert.match(await page.locator("#result").innerText(),/domain/i)});
+await test("Invalid expected hostname validation",async()=>{await page.locator("#expected").fill("https://trusted.example/path");await page.locator("#review").click();assert.match(await page.locator("#error").innerText(),/hostname/)});
+await test("Redacted clipboard summary",async()=>{await page.locator("#expected").fill("");await page.locator("#review").click();await page.locator("#copy").click();await page.waitForTimeout(250);const summary=await page.evaluate(()=>navigator.clipboard.readText());assert.match(summary,/Siftmark review/);assert.ok(!summary.includes("scholarship.example"));assert.ok(!summary.includes("fee@other.example"));assert.match(await page.locator("#copy-status").innerText(),/Summary copied/)});
+await test("Change input invalidates stale report",async()=>{await page.locator("#message").fill("Updated message");assert.equal(await page.locator(".verdict").count(),0);assert.ok(await page.locator("#copy").isDisabled())});
+await test("Markup remains inert",async()=>{await page.locator("#message").fill("<img src=x onerror=alert(1)> Urgent: send OTP now");await page.locator("#review").click();assert.equal(await page.locator("#result img").count(),0)});
+await test("Local text import",async()=>{await page.locator("#file").setInputFiles({name:"sample.txt",mimeType:"text/plain",buffer:Buffer.from("Hello, our class meets at 3.")});await page.waitForFunction(()=>document.querySelector("#message").value.includes("class meets"));await page.locator("#review").click();assert.ok(await page.locator(".verdict").count())});
+await test("Keyboard shortcut",async()=>{await page.locator("#message").fill("Urgent, share your OTP now");await page.locator("#message").press("Control+Enter");await page.locator(".verdict").waitFor()});
+await test("Clear input and report",async()=>{await page.locator("#clear").click();assert.equal(await page.locator("#message").inputValue(),"");assert.ok(await page.locator("#copy").isDisabled())});
+await test("Verification guide",async()=>{await page.getByRole("button",{name:"Verification guide",exact:true}).click();assert.ok(await page.getByRole("heading",{name:"Pause. Check. Decide."}).isVisible());await snap("14-verification-guide")});
+await test("Privacy panel",async()=>{await page.getByRole("button",{name:"Model & privacy",exact:true}).click();assert.ok(await page.getByRole("heading",{name:"What happens to your message?"}).isVisible());await snap("15-model-privacy");await page.getByRole("button",{name:"Review",exact:true}).click()});
+await test("No external network during reviews",async()=>assert.deepEqual(external,[]));
+await test("No page errors",async()=>assert.deepEqual(errors,[]));
+await test("Security headers",async()=>{let response=await page.request.get(base);let h=response.headers();assert.ok(h["content-security-policy"]);assert.match(h["referrer-policy"],/no-referrer/);assert.match(h["x-content-type-options"],/nosniff/);console.log(JSON.stringify({csp:h["content-security-policy"],referrer:h["referrer-policy"],frame:h["x-frame-options"]}))});
+for(const width of [320,390,760,1024,1536])await test("No horizontal overflow at "+width,async()=>{await page.setViewportSize({width,height:width<=760?844:1024});await page.evaluate(()=>window.scrollTo(0,0));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));if(width===390){await page.getByRole("button",{name:"Delivery",exact:true}).click();await page.locator("#review").click();await page.waitForTimeout(300);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));await page.screenshot({path:dir+"/mobile-review.jpg",type:"jpeg",quality:90,fullPage:true});await page.locator("#clear").click()}});
+await page.setViewportSize({width:1536,height:1024});
+await page.evaluate(axeCore.source).catch(()=>{});
+let axe;
+try{axe=await page.evaluate(async()=>{const r=await window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21aa"]}});return r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});console.log("AXE",JSON.stringify(axe));}catch(e){axe={error:String(e)}}
+const report={url:base,testedAt:new Date().toISOString(),checks,axe,errors,external};
+await fs.writeFile(dir+"/qa.json",JSON.stringify(report,null,2));await browser.close();
+console.log("RESULT",checks.filter(c=>c.pass).length+"/"+checks.length,"screenshots",(await fs.readdir(dir+"/gallery")).length);
+if(checks.some(c=>!c.pass))process.exitCode=1;
