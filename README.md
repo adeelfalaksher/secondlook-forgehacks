@@ -1,3 +1,39 @@
+# SecondLook | Winter edition
+
+A local review workspace for suspicious SMS, email, chat and other pasted messages. Check evidence, then independently verify the request.
+
+## Prior-work disclosure
+
+This edition builds on the SecondLook project originally submitted to ForgeHacks Online 2026: https://devpost.com/software/secondlook-oumnzx. The existing model, training pipeline, evaluation and original implementation are preserved on the main branch. The **dev-winter-of-creativity** branch contains the new cross-channel review workflow. The historical SMS classifier is reused, not retrained or presented as new research. Implementation is AI-assisted. No new user-study or fraud detection accuracy is claimed.
+
+## New in this edition
+
+- Source-aware SMS, email, chat and other text review; 16,000-character limit; optional local plain-text import.
+- Observable evidence categories for payment, credential requests, pressure, unexpected offers, advance fees, secrecy, changed contacts, investment promises, off-platform requests, remote access and sensitive documents.
+- Pasted From and Reply-To domain differences and optional comparison to a domain supplied from an independently trusted source. Addresses are not authenticated.
+- Structural URL checks for unencrypted HTTP, IP addresses, userinfo, IDN hosts, shorteners, obfuscation and unexpected domain boundaries; no URL requests or live reputation checks.
+- Context-specific verification steps, selected Urdu and Roman Urdu cues, and a priority level based on configured evidence rather than a fraud probability.
+- Historical SMS ML score shown only for sufficiently familiar English SMS; email/chat review uses deterministic checks, not unvalidated ML predictions.
+- Responsive redesigned workspace, explicit clear, keyboard-friendly controls, accessible labels, private summary copy without excerpts/domains.
+
+## Run
+
+Serve the public directory using `python -m http.server 4186 --directory public`, then open http://localhost:4186. Use Node 22+ and `npm test` for the original model parity checks and new synthetic review cases. `npm run test:winter` tests the new rules alone.
+
+For local browser verification, install development dependencies and Playwright Chromium, start the static server, then run `npm run test:winter-browser`. These commands are not evidence of completed checks. See the test results from the actual build or execution.
+
+## Security and limits
+
+The message and optional sender domain stay in application memory; no accounts, cookies, analytics, database, or remote message inference. Site access logs, extensions, the OS and clipboard are outside the boundary. User content and model terms render through textContent. No untrusted links are used as navigation or fetched. The static host sets CSP, referrer, frame, MIME and permissions headers. Plain text import is bounded and rejects binary/NUL content. The app cannot access inboxes or automatically read SMS/WhatsApp, parse MIME attachments, verify domain ownership, verify sender identity, inspect remote websites, or establish whether a message is safe. Selected multilingual cues are not a general language classifier. Synthetic cases verify behavior, not real-world accuracy.
+
+## Architecture
+
+Message / optional domain → bounded normalization → evidence rules + pasted domain comparison + structural URL parsing → priority and category → independent verification plan. The separate original SMS ML inference is optional and informational. It does not override the evidence priority.
+
+Original model provenance: UCI SMS Spam Collection (Almeida & Hidalgo 2011), DOI 10.24432/C5CC84, CC BY 4.0. Historical held-out SMS results: 97.17% spam precision, 81.75% recall, 88.79% F1 on 1,026 messages. These metrics apply only to the existing model; they are not modern scam or email accuracy.
+
+Original ForgeHacks documentation follows for provenance. The older screenshots, browser capture and demo references describe the original version, not the Winter edition.
+
 # SecondLook
 
 **Check before you click.** A private second look at suspicious messages, built for ForgeHacks Online 2026, **AI + Cybersecurity**.
